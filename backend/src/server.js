@@ -31,8 +31,7 @@ app.use((req, res, next) => {
 app.get('/health', async (_req,res) => { try { await pool.query('SELECT 1'); res.json({ status: 'ok', database: 'connected' }) } catch { res.status(503).json({ status: 'error', database: 'unavailable' }) } })
 app.use('/api/auth', authRouter)
 
-// The schema's academic tables do not define account ownership or tenant boundaries.
-// Keep them unexposed until a permission model exists; authentication alone is insufficient authorization.
+// All routes here require an authenticated session. The existing schema has no role or ownership rules.
 app.use('/api', recordsRouter)
 
 app.use((err, _req, res, _next) => {

@@ -39,6 +39,7 @@ export default function App() {
   const [loadError, setLoadError] = useState('')
   const [toast, setToast] = useState('')
   const [globalError, setGlobalError] = useState('')
+  const [landingError, setLandingError] = useState('')
   const date = useMemo(() => new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date()), [])
   const isAuthPage = authPaths.has(pathname)
   const requestedNext = safeNextPath(new URLSearchParams(window.location.search).get('next'))
@@ -81,6 +82,12 @@ export default function App() {
     if (!API_CONFIG.useSeedData) return
     if (window.confirm('Reset all preview data to the original sample records?')) { setData(resetSeedRecords()); notify('Mock data reset to sample records.') }
   }
+  async function enterDemo() {
+    if (!auth.demoAuthEnabled) { navigatePath('/login?next=%2Fdashboard'); return }
+    setLandingError('')
+    try { await auth.continueAsGuest(); navigatePath('/dashboard', true) }
+    catch (error) { setLandingError(error.message || 'The demo workspace could not be opened.') }
+  }
   useEffect(() => {
     if (pathname === '/' || isAuthPage || !active || auth.checking) return
     if (!auth.user) navigatePath(`/login?next=${encodeURIComponent(`${pathname}${window.location.search}`)}`, true)
@@ -93,7 +100,7 @@ export default function App() {
   const fullName = auth.user?.fullName || auth.user?.name || auth.user?.email || 'CampusFlow user'
   const initials = fullName.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()
   const config = active ? modules[active] : null
-  if (pathname === '/') return <LandingPage onGetStarted={() => navigatePath('/dashboard')} onLogin={() => navigatePath('/login?next=%2Fdashboard')}/>
+  if (pathname === '/') return <LandingPage demoEnabled={auth.demoAuthEnabled} demoError={landingError} onGetStarted={enterDemo} onLogin={() => navigatePath('/login?next=%2Fdashboard')}/>
   if (pathname === '/login') return <LoginPage nextPath={requestedNext} onAuthenticated={finishLogin}/>
   if (pathname === '/register') return <RegistrationPage nextPath={requestedNext} onRegistered={() => navigatePath(`/login?next=${encodeURIComponent(requestedNext)}`)}/>
   if (pathname === '/forgot-password') return <ForgotPasswordPage nextPath={requestedNext}/>
@@ -105,7 +112,7 @@ export default function App() {
   return <div className="app-shell">
     {active && <Sidebar active={active} user={auth.user} onNavigate={navigate} open={sidebarOpen} onClose={() => setSidebarOpen(false)}/>}
     <main className={`main-area ${active ? '' : 'main-area-full'}`}>
-      {active && <header className="topbar"><div className="topbar-left"><button className="mobile-menu" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={21}/></button><div className="breadcrumb"><span>Workspace</span><b>/</b><strong>{active}</strong></div></div><div className="topbar-right"><span className="date-label">{date}</span><span className="mode-pill"><i/> {API_CONFIG.useSeedData ? 'SEED DATA' : 'BACKEND MODE'}</span><button className="top-icon" title="Help" aria-label="Help"><CircleHelp size={18}/></button><button className="top-icon notification" title="Notifications" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-profile">{initials}</div><span className="profile-name">{fullName} <ChevronDown size={13}/></span><button className="top-icon" title="Sign out" aria-label="Sign out" onClick={async () => { await auth.logout(); navigatePath('/login') }}><LogOut size={17}/></button></div></header>}
+      {active && <header className="topbar"><div className="topbar-left"><button className="mobile-menu" aria-label="Open navigation" aria-controls="workspace-navigation" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}><Menu size={21}/></button><div className="breadcrumb"><span>Workspace</span><b>/</b><strong>{active}</strong></div></div><div className="topbar-right"><span className="date-label">{date}</span><span className="mode-pill"><i/> {API_CONFIG.useSeedData ? 'SEED DATA' : 'BACKEND MODE'}</span><button className="top-icon" title="Help" aria-label="Help"><CircleHelp size={18}/></button><button className="top-icon notification" title="Notifications" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-profile">{initials}</div><span className="profile-name">{fullName} <ChevronDown size={13}/></span><button className="top-icon" title="Sign out" aria-label="Sign out" onClick={async () => { await auth.logout(); navigatePath('/login') }}><LogOut size={17}/></button></div></header>}
       <div className="content-wrap">
         {!active ? <NotFound onHome={() => navigate('Dashboard')}/> : loading ? <div className="status-state" role="status"><span className="loading-spinner"/>Loading workspace...</div> : loadError ? <div className="status-state error-state" role="alert"><h1>Workspace unavailable</h1><p>{loadError}</p><button className="btn btn-primary" onClick={refresh}><RefreshCw size={15}/> Try again</button></div> : <>
           {globalError && <div className="error-banner" role="alert">{globalError}</div>}

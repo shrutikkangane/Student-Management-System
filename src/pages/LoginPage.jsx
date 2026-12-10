@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldAlert } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldAlert, Sparkles } from 'lucide-react'
 import { AuthFormFooter, AuthNotice, AuthShell, authQuery } from '../components/AuthShell'
 import { useAuth } from '../auth/AuthProvider'
+import { API_CONFIG } from '../api/config'
 
 export default function LoginPage({ nextPath, onAuthenticated }) {
-  const { login, continueDemo, demoAuthEnabled } = useAuth()
+  const { login, continueAsGuest, demoAuthEnabled } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -20,9 +21,11 @@ export default function LoginPage({ nextPath, onAuthenticated }) {
     finally { setBusy(false) }
   }
 
-  function demoLogin() {
-    try { continueDemo(); onAuthenticated() }
-    catch (err) { setError(err.message) }
+  async function enterGuest() {
+    setError(''); setBusy(true)
+    try { await continueAsGuest(); onAuthenticated() }
+    catch (err) { setError(err.message || 'The demo workspace could not be opened.') }
+    finally { setBusy(false) }
   }
 
   return <AuthShell eyebrow="WELCOME BACK" title="Sign in to CampusFlow" description="Use your campus account to continue to your workspace.">
@@ -34,8 +37,8 @@ export default function LoginPage({ nextPath, onAuthenticated }) {
       <label className="auth-check-row"><input type="checkbox" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)}/><span>Remember me on this device</span></label>
       <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} {!busy && <ArrowRight size={16}/>}</button>
     </form>
-    {demoAuthEnabled && <div className="auth-demo-box"><div className="auth-demo-heading"><span><ShieldAlert size={15}/></span><div><b>DEMO ONLY</b><small>Local sample workspace access</small></div></div><p>This temporary preview uses a browser session only. It is not secure authentication and does not verify an account.</p><button type="button" onClick={demoLogin}>Continue with demo access <ArrowRight size={15}/></button></div>}
+    {demoAuthEnabled && <div className="auth-demo-box"><div className="auth-demo-heading"><span><ShieldAlert size={15}/></span><div><b>DEMO ENVIRONMENT</b><small>Sample data saved in this browser</small></div></div><p>Explore the workspace without creating an account. Demo changes stay in this browser's LocalStorage and are not sent to an authentication server.</p><button type="button" className="auth-guest-button" onClick={enterGuest} disabled={busy}><Sparkles size={16}/>{busy ? 'Opening demo…' : 'Continue as Demo'}<ArrowRight size={15}/></button></div>}
     <AuthFormFooter>New to CampusFlow? <a href={`/register${authQuery(nextPath)}`}>Create an account</a></AuthFormFooter>
-    <p className="auth-security-note"><LockKeyhole size={13}/> Passwords are verified by your configured authentication server.</p>
+    <p className="auth-security-note"><LockKeyhole size={13}/> {API_CONFIG.useSeedData ? 'DEMO ONLY: local browser authentication is not secure for real accounts.' : 'Passwords are verified by your configured authentication server.'}</p>
   </AuthShell>
 }

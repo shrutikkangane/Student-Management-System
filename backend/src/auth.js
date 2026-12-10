@@ -28,7 +28,8 @@ export async function requireUser(req, res, next) {
 
 router.post('/register', limited, async (req, res, next) => {
   const fullName = text(req.body?.fullName, 120), email = text(req.body?.email, 254).toLowerCase(), phone = text(req.body?.phone, 32), password = req.body?.password
-  if (fullName.length < 2 || !validEmail(email) || !validatePassword(password) || req.body?.termsAccepted !== true) return res.status(400).json({ message: 'Enter a valid name and email, use a password of at least 10 characters, and accept the terms.' })
+  const validPhone = /^\+?[\d\s().-]{7,32}$/.test(phone) && phone.replace(/\D/g, '').length >= 7
+  if (fullName.length < 2 || !validEmail(email) || !validPhone || !validatePassword(password) || req.body?.termsAccepted !== true) return res.status(400).json({ message: 'Enter a valid name, email and phone number, use a password of at least 10 characters, and accept the terms.' })
   try {
     const [existing] = await pool.execute('SELECT account_id FROM user_account WHERE email=?', [email])
     if (existing.length) return res.status(409).json({ message: 'An account with that email already exists.' })

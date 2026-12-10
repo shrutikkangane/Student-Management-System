@@ -1,39 +1,81 @@
 # CampusFlow Student Management System
 
-CampusFlow is a React + Vite student management frontend with an Express/MySQL API for account authentication and the existing academic record CRUD pages.
+CampusFlow is a React + Vite student management app. It supports a complete local presentation mode using sample records and demo-only account registration/login, plus the existing Express/MySQL REST API mode.
 
 ## Requirements
 
-- Node.js 22.12 or later
-- npm 10 or later
-- MySQL 8.0
+- Node.js **22 LTS, version 22.12 or newer**. Vite 8 can also run on Node 20.19+, but this project intentionally pins Node 22 and does not support Node 20.14.
+- npm 10 or newer
+- MySQL 8 only when using the live backend mode
 
-## Run locally
+Check the active terminal runtime before installing or starting:
 
-1. Create a MySQL database and a private user with permission to create/use the `SMS` schema.
-2. Copy `backend/.env.example` to `backend/.env` and enter the database credentials. For local development, keep `RESET_LINK_CONSOLE=true`; the API prints a real password-reset link to its terminal.
-3. In a terminal:
+```powershell
+node --version
+npm --version
+```
 
-   ```powershell
-   cd backend
-   npm install
-   npm run db:migrate
-   npm run dev
-   ```
+## Run the local demo
 
-4. In another terminal at the project root, copy `.env.example` to `.env.local`, then run:
+Copy `.env.example` to `.env.local` if it does not already exist. Keep:
 
-   ```powershell
-   npm ci
-   npm run dev
-   ```
+```dotenv
+VITE_ENABLE_SEED_DATA=true
+VITE_DEMO_AUTH=true
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_API_TIMEOUT_MS=10000
+```
 
-5. Open the Vite URL, normally `http://localhost:5173`. Keep `FRONTEND_ORIGIN` in `backend/.env` aligned with the host used in the browser.
+Then, at the project root:
 
-## Environment modes
+```powershell
+npm ci
+npm run dev
+```
 
-- `VITE_ENABLE_SEED_DATA=true` uses sample data and local browser-only CRUD. Demo login is explicitly labeled and is not secure authentication.
-- `VITE_ENABLE_SEED_DATA=false` and `VITE_DEMO_AUTH=false` use the API; no sample records are substituted when the backend is empty or unreachable.
-- The backend issues HttpOnly sessions and bcrypt hashes passwords. Never put database or SMTP credentials into `VITE_*` variables.
+Open `http://localhost:5173`. In demo mode, create an account on the Register page, then log in with that email/password. Demo accounts and password hashes are saved in browser LocalStorage; session state also persists across refreshes. This is presentation-only authentication and must not be used for real accounts or production data.
 
-See [docs/AUTHENTICATION_API.md](docs/AUTHENTICATION_API.md) for API behavior and [deployment.md](deployment.md) for local setup, production backend requirements, and Vercel/GitHub deployment steps. The initial SQL schema contains no account roles, so every active account currently has the same academic-data access; add institution-approved server-side authorization before exposing private records to public registration.
+## Resolve a busy Vite port safely
+
+The Vite server uses port 5173 with `strictPort`, so it exits clearly rather than silently starting a second server on another port. Inspect the listener first:
+
+```powershell
+netstat -ano | Select-String ':5173'
+$vitePid = 10468 # replace with the LISTENING PID shown above
+Get-Process -Id $vitePid | Select-Object Id, ProcessName, Path
+Get-CimInstance Win32_Process -Filter "ProcessId = $vitePid" | Select-Object ProcessId, ExecutablePath, CommandLine
+```
+
+Check its command line before stopping it. Stop only a Node process you recognize as this project's Vite process:
+
+```powershell
+# After confirming it is this project's Vite process:
+Stop-Process -Id $vitePid
+```
+
+If the process has already exited but Vite still reports a project lock conflict, inspect `node_modules/.vite/lock/*`. This project lock records the owning PID and project root. Remove that lock directory only after confirming the recorded PID is no longer running and the root matches this checkout:
+
+```powershell
+$lock = Get-ChildItem node_modules/.vite/lock -Filter '*.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($lock) {
+  $owner = Get-Content $lock.FullName | ConvertFrom-Json
+  $projectRoot = [System.IO.Path]::GetFullPath((Get-Location).Path).TrimEnd('\')
+  $lockPath = [System.IO.Path]::GetFullPath((Resolve-Path node_modules/.vite/lock).Path)
+  $expectedLockPath = [System.IO.Path]::GetFullPath((Join-Path $projectRoot 'node_modules/.vite/lock'))
+  $ownerRoot = [System.IO.Path]::GetFullPath($owner.root)
+  $ownerStillRunning = Get-Process -Id $owner.pid -ErrorAction SilentlyContinue
+  $lockIsForThisProject = $ownerRoot -eq $projectRoot -and $lockPath -eq $expectedLockPath
+  if ($lockIsForThisProject -and !$ownerStillRunning) {
+    # Vite normally recovers this itself. Only remove this exact verified project lock if restart still fails.
+    Remove-Item -LiteralPath $lockPath -Recurse
+  } else {
+    'Lock owner is active or the lock belongs to another project; leave it alone.'
+  }
+}
+```
+
+## Use the REST backend
+
+Set `VITE_ENABLE_SEED_DATA=false` and `VITE_DEMO_AUTH=false` in `.env.local`, configure `backend/.env`, then run the API and frontend in separate terminals. Follow [docs/AUTHENTICATION_API.md](docs/AUTHENTICATION_API.md) and [deployment.md](deployment.md). The backend mode does not use demo credentials or fall back to sample records.
+
+The backend hashes real account passwords and uses server-issued HttpOnly sessions. Demo passwords/hashes in browser storage are not server authentication. Never use demo mode for real student data.

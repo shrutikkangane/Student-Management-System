@@ -26,7 +26,7 @@ export function authQuery(nextPath) {
 }
 
 export function passwordIssue(password) {
-  if (password.length < 8) return 'Use at least 8 characters.'
+  if (password.length < 10) return 'Use at least 10 characters.'
   if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) return 'Include an uppercase letter, a lowercase letter, and a number.'
   return ''
 }

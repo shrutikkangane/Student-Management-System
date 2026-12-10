@@ -12,7 +12,7 @@ Audit date: 10 December 2026
 - **Routing:** lightweight History API routing: `/` is the public landing page, `/dashboard` is the existing dashboard, and module routes use paths such as `/students`. Back/forward support and a React 404 view remain in place; Vercel rewrites application routes to the SPA entry point.
 - **API:** Express 5 backend in `backend/`, using mysql2 and MySQL. The centralized browser API client uses `VITE_API_BASE_URL`, credentialed JSON/multipart requests, timeout handling, response errors, and 401 messaging. Academic CRUD endpoints are allowlisted and protected by session authentication.
 - **Environment:** `.env.example` documents the browser-visible API URL, seed toggle, and timeout. No secrets belong in `VITE_*` values.
-- **Authentication:** registration, login, logout, session restore, and password recovery are implemented in the backend. Passwords use bcrypt hashes; session and one-time reset tokens are hashed in MySQL; the browser receives an HttpOnly cookie. The source schema has no role definitions, so the UI does not invent role selection. Seed mode offers a separately labeled non-secure demo-only session.
+- **Authentication:** REST mode uses backend registration/login, bcrypt hashes, MySQL sessions, and HttpOnly cookies. Seed mode now has separately labeled browser-only registration/login, PBKDF2-hashed demo passwords, LocalStorage session restore/logout, and local reset links. Demo mode is not secure authentication.
 - **Database:** MySQL 8 is used by the backend through mysql2 3.26.4. `database/schema.sql` contains the existing academic tables plus justified account, session, and password-reset tables. The backend migration applies it idempotently and adds a terms-consent timestamp for older installations.
 - **Integrations:** Google Fonts are requested from Google Fonts; Lucide icons are bundled. No analytics, payment, or identity integration was found.
 - **Deployment:** Vite static output in `dist`; `vercel.json` enables SPA deep-link fallback. No server-side rendering or Vercel functions are required.
@@ -30,7 +30,7 @@ Audit date: 10 December 2026
 
 ## Checks and limitations
 
-- Initial `npm run build` was attempted, but Node failed before Vite started because the sandbox denied `lstat` access to the parent `C:\Users\shrut` path. The available runtime is Node 20.14.0, below the newly declared Vite 8 minimum of 20.19.0.
+- The machine's system Node.js is 20.14.0 and is too old. The project requires Node 22.12+ (Vite 8 also accepts Node 20.19+, but the project intentionally pins Node 22).
 - No test, lint, or type-check scripts or test framework were present in the original project. No automated browser was available in the project toolchain at audit time.
 - The host's default Node 20.14.0 is below the supported Vite 8 engine and skipped Rolldown's native Windows optional binding on a clean install; builds under that unsupported runtime fail. With a temporary Node 22.24.0 runtime, `npm ci` installed 21 packages and found 0 vulnerabilities, and `npm run build` completed successfully (1577 modules; JS about 257 KB, CSS about 18 KB).
 - `npm audit --audit-level=high` completed with 0 vulnerabilities. Configure Vercel to use Node 22.x, as documented, and use Node 22 locally for reproducible clean installs/builds.
@@ -47,3 +47,10 @@ Audit date: 10 December 2026
 - Production Vite build passed with Node 22.24.0. Vite served `/`, auth routes, dashboard, module, and unknown-path shell at HTTP 200. Browser-level UI interaction was not run because no browser automation tool is available in this environment.
 - Initial backend pins reported high advisories; Express, mysql2, express-rate-limit, and Nodemailer were updated to the security-fixed versions above. A fresh `npm install` audit reported 0 vulnerabilities. A separate `npm audit` request failed to reach the registry endpoint, so periodic audit should be rerun from a network that can reach npm.
 - Routes are intentionally a small client-side router rather than a routing dependency because the current UI is a single shell with module pages.
+
+## Local demo and startup follow-up (10 December 2026)
+
+- Root `.env.example` and workspace `.env.local` now select `VITE_ENABLE_SEED_DATA=true` and `VITE_DEMO_AUTH=true`. Demo auth is routed through `src/auth/demoAuthService.js`; it does not call the REST API in this mode. Local demo accounts store PBKDF2 hashes, session IDs/expiry, and one-use local reset token hashes in LocalStorage. No plaintext password is stored. This is only for demonstrations.
+- Verified demo registration, duplicate and wrong-password rejection, login, persisted session restore, logout, demo password reset, and updated-password login. A headless Chrome run also exercised protected routes and seed Departments create/update/delete.
+- PID 10468 was an active Node 22 Vite server for this project, not a stale lock. Its lock JSON recorded the same PID and project root. After stopping that exact server, Vite 8.4.1 successfully started on 5173 with the old lock directory present; no lock file was deleted. `vite.config.js` now uses `strictPort` to avoid silently starting duplicate dev servers on 5174.
+- Final `npm run build` passed under Node 22.24.0. The system `node` remains 20.14.0, so install/switch to Node 22 LTS (22.12+) before running npm scripts in a regular terminal.

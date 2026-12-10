@@ -1,6 +1,19 @@
 # CampusFlow authentication API
 
-The repository now includes an Express API in `backend/`. It uses the MySQL `SMS` database defined by `database/schema.sql`, bcrypt password hashes, and random server-side sessions delivered in an HttpOnly cookie. The browser does not persist passwords or session tokens.
+The repository includes two intentionally separate modes. With `VITE_ENABLE_SEED_DATA=true` and `VITE_DEMO_AUTH=true`, demo registration, login, logout, session restore, and password reset run locally in the browser and make no API requests. Demo password hashes and session metadata are stored in LocalStorage; passwords are PBKDF2-hashed first, but this is still not secure authentication. With both flags false, the Express API in `backend/` uses the MySQL `SMS` schema, bcrypt password hashes, and random server sessions delivered in an HttpOnly cookie; that mode does not store passwords or session tokens in browser storage.
+
+## Presentation mode
+
+Copy `.env.example` to `.env.local` and use:
+
+```dotenv
+VITE_ENABLE_SEED_DATA=true
+VITE_DEMO_AUTH=true
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_API_TIMEOUT_MS=10000
+```
+
+No backend or database needs to run. Register a local account, then log in with the same email and password. The browser stores only a PBKDF2 hash and a local user ID/expiry session record, not plaintext passwords. Logout clears the session but keeps the local account. Forgot-password creates a single-use, 30-minute reset link on the page and does not send email. These records are browser/device-specific and demo-only.
 
 ## Local startup
 
@@ -43,6 +56,6 @@ Local development defaults to `RESET_LINK_CONSOLE=true`. The API prints the one-
 
 ## Production requirements
 
-Use HTTPS, `SESSION_COOKIE_SECURE=true`, an exact HTTPS `FRONTEND_ORIGIN`, a private least-privilege MySQL user with a strong password, and a configured SMTP server. Production startup rejects missing SMTP/database settings, insecure cookies, console reset links, or a non-HTTPS frontend origin. The Vercel frontend needs a separately hosted backend; Vercel static hosting does not run this Express service. Configure `VITE_API_BASE_URL` to that backend URL and allow the deployed frontend origin there.
+Use HTTPS, `SESSION_COOKIE_SECURE=true`, an exact HTTPS `FRONTEND_ORIGIN`, a private least-privilege MySQL user with a strong password, and a configured SMTP server. Production startup rejects missing SMTP/database settings, insecure cookies, console reset links, or a non-HTTPS frontend origin. Prefer hosting the frontend and API on the same registrable domain (for example `app.example.edu` and `api.example.edu`) with `SESSION_SAME_SITE=lax`; truly cross-site hosting requires `SESSION_SAME_SITE=none` and may still be affected by browser third-party-cookie restrictions. The Vercel frontend needs a separately hosted backend; Vercel static hosting does not run this Express service. Configure `VITE_API_BASE_URL` to that backend URL and allow the deployed frontend origin there.
 
 The account schema intentionally has no role column: the original SQL schema contains no account role semantics. Registration does not accept a role from the browser.

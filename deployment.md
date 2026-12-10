@@ -18,7 +18,7 @@ See [PROJECT_AUDIT.md](PROJECT_AUDIT.md) for audit findings and limitations.
 
 ## 3. System requirements
 
-Install Node.js 22 LTS, npm 10 or later, and MySQL 8.0. Confirm Node/npm versions with `node --version` and `npm --version`. Git is needed for GitHub deployment. Seed preview mode does not need a database; real registration/login and backend data require MySQL and the API.
+Install Node.js **22 LTS, version 22.12 or newer**, and npm 10 or later. Vite 8 also supports Node 20.19+, but this project intentionally pins Node 22; Node 20.14.0 is too old. Confirm versions with `node --version` and `npm --version`. MySQL 8 is only needed for live backend mode; local demo mode needs no API or database.
 
 ## 4. Project folder structure
 
@@ -46,7 +46,9 @@ npm ci
 
 ## 6. Local development setup
 
-Copy `.env.example` to `.env.local`. Copy `backend/.env.example` to `backend/.env` and enter your MySQL connection details. Create a MySQL user/database with migration privileges. In terminal one:
+For the presentation demo, copy `.env.example` to `.env.local`, keep both demo flags true, and run `npm ci` and `npm run dev` at the project root. This mode does not start or call the API.
+
+For live backend mode, set both frontend flags to false, copy `backend/.env.example` to `backend/.env`, enter your MySQL connection details, and create a MySQL user/database with migration privileges. In terminal one:
 
 ```powershell
 cd backend
@@ -61,14 +63,14 @@ In terminal two, from the repository root:
 npm run dev
 ```
 
-Open the local address Vite prints (normally `http://localhost:5173`). Stop each server with Ctrl+C. With the checked-in `.env.example`, the app uses backend mode. Set `VITE_ENABLE_SEED_DATA=true` if you intentionally want local sample data instead.
+For backend mode, start Vite in a second terminal at the root. Vite uses port 5173 with `strictPort`, so it exits rather than silently opening a second server on another port. Inspect and stop an existing project Vite process before restarting.
 
 ## 7. Environment variables
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_ENABLE_SEED_DATA` | `false` in `.env.example` | `true` uses browser sample data; `false` uses the backend only. |
-| `VITE_DEMO_AUTH` | `false` in `.env.example` | In seed mode only, enables an explicitly labeled demo-only session to preview protected routes. Never use for production. |
+| `VITE_ENABLE_SEED_DATA` | `true` in `.env.example` | `true` uses browser sample data and local demo auth; `false` uses the backend only. |
+| `VITE_DEMO_AUTH` | `true` in `.env.example` | Enables demo accounts in seed mode. Set false for backend mode; never use for real accounts. |
 | `VITE_API_BASE_URL` | `http://localhost:5000/api` | Public base URL for the backend API. |
 | `VITE_API_TIMEOUT_MS` | `10000` | Request timeout in milliseconds. |
 
@@ -76,9 +78,9 @@ Vite embeds `VITE_*` values in client code. Never place passwords, private token
 
 ## 8. Seed data enable/disable
 
-To preview without a backend, set `VITE_ENABLE_SEED_DATA=true` in `.env.local`; the app loads sample records and persists CRUD updates to LocalStorage in that browser. Use **Reset demo data** to restore the starter records. This is local preview behavior, not server persistence.
+Demo mode uses `VITE_ENABLE_SEED_DATA=true` and `VITE_DEMO_AUTH=true`. Seed records and CRUD updates are stored in LocalStorage. Use **Reset demo data** to restore sample records. Register an account with your own email and password, then sign in using those credentials. Passwords are PBKDF2-hashed before browser storage; this remains presentation-only client-side authentication, not server authentication.
 
-Seed mode offers a **DEMO ONLY** sign-in button. It creates a sessionStorage marker so the sample dashboard can be previewed across refreshes. It does not authenticate a real identity and must not be used for private or production data. Set `VITE_DEMO_AUTH=false` to hide the demo option.
+Demo sessions are saved in LocalStorage and persist across browser refreshes. The **DEMO ONLY** notice explains the limitation. Local forgot-password creates a single-use reset link on screen; it does not send email.
 
 To disable samples, set `VITE_ENABLE_SEED_DATA=false` and `VITE_DEMO_AUTH=false`, then restart Vite. The app will call the API and will not fall back to sample data when it receives an empty response or an error. Empty lists show an empty state; connection failures show an error with a retry action.
 
@@ -90,9 +92,9 @@ The API uses exact-origin CORS with credentials and origin checks for unsafe req
 
 ## Authentication status and demo access
 
-The login, registration, forgot-password, and reset-password screens use the included API. The SQL schema now has independent account, session, and reset-token tables, but still defines no account roles. All active accounts currently share the dashboard's access. Design and enforce institution-specific permissions before exposing private records to untrusted accounts.
+With `VITE_ENABLE_SEED_DATA=true`, login, registration, logout, session restoration, and reset are handled locally without backend requests. These browser records can be inspected or modified by scripts on the same origin, so use demo mode only for presentations. With seed mode false, the auth pages continue to use the configured Express API, whose passwords are server-side hashed and sessions use HttpOnly cookies. The existing SQL schema defines no account roles; enforce institution-approved permissions before exposing real data.
 
-With seed mode enabled, a **DEMO ONLY** button can open the existing sample dashboard. It stores only a tab-scoped marker in `sessionStorage`, not a password or a real credential. It is deliberately non-secure and is for preview use only. In Vercel Production, set both `VITE_ENABLE_SEED_DATA=false` and `VITE_DEMO_AUTH=false` before using private records.
+In Vercel Production, set both `VITE_ENABLE_SEED_DATA=false` and `VITE_DEMO_AUTH=false` and configure the real backend before using private records.
 
 ## 10. Production build
 

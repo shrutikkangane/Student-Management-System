@@ -4,8 +4,6 @@ import { setAccessToken } from '../api/apiClient'
 import { authService } from './authService'
 
 const AuthContext = createContext(null)
-const DEMO_SESSION_KEY = 'campusflow_demo_only_session'
-const demoUser = Object.freeze({ id: 'demo', name: 'Demo Administrator', email: 'demo@campusflow.local', demo: true })
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -15,9 +13,9 @@ export function AuthProvider({ children }) {
     let mounted = true
     async function restoreSession() {
       if (API_CONFIG.useSeedData) {
-        let demoActive = false
-        try { demoActive = AUTH_CONFIG.demoAuthEnabled && sessionStorage.getItem(DEMO_SESSION_KEY) === 'active' } catch { /* Storage may be disabled in the browser. */ }
-        if (mounted) { setUser(demoActive ? demoUser : null); setChecking(false) }
+        let current = null
+        try { current = await authService.currentUser() } catch { /* Invalid or unavailable demo storage stays signed out. */ }
+        if (mounted) { setUser(current); setChecking(false) }
         return
       }
       try {
@@ -36,7 +34,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const expireSession = () => {
       setUser(null)
-      try { if (AUTH_CONFIG.demoAuthEnabled) sessionStorage.removeItem(DEMO_SESSION_KEY) } catch { /* Session storage is optional in demo mode. */ }
+      if (API_CONFIG.useSeedData) authService.logout().catch(() => {})
     }
     window.addEventListener('campusflow:unauthorized', expireSession)
     return () => window.removeEventListener('campusflow:unauthorized', expireSession)
@@ -49,30 +47,26 @@ export function AuthProvider({ children }) {
   }, [])
 
   const register = useCallback(input => authService.register(input), [])
-  const continueDemo = useCallback(() => {
-    if (!AUTH_CONFIG.demoAuthEnabled) throw new Error('Demo access is disabled.')
-    sessionStorage.setItem(DEMO_SESSION_KEY, 'active')
-    setUser(demoUser)
-    return demoUser
+  const continueAsGuest = useCallback(async () => {
+    if (!API_CONFIG.useSeedData || !AUTH_CONFIG.demoAuthEnabled) throw new Error('Guest demo access is unavailable in API mode.')
+    const guest = await authService.continueAsGuest()
+    setUser(guest)
+    return guest
   }, [])
-
   const logout = useCallback(async () => {
     const currentUser = user
     setUser(null)
     setAccessToken(null)
-    if (currentUser?.demo) {
-      try { sessionStorage.removeItem(DEMO_SESSION_KEY) } catch { /* Session storage is optional in demo mode. */ }
-      return
-    }
+    if (API_CONFIG.useSeedData) { await authService.logout(); return }
     try { await authService.logout() } catch { /* The local session is cleared even if the server is unreachable. */ }
   }, [user])
 
   const value = useMemo(() => ({
     user, checking, demoAuthEnabled: AUTH_CONFIG.demoAuthEnabled,
-    login, register, continueDemo, logout,
+    login, register, continueAsGuest, logout,
     requestPasswordReset: authService.requestPasswordReset,
     resetPassword: authService.resetPassword
-  }), [user, checking, login, register, continueDemo, logout])
+  }), [user, checking, login, register, continueAsGuest, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
