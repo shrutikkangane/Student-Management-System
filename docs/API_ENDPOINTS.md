@@ -1,10 +1,12 @@
-# SMS API Endpoint Contract (Documentation Only)
+# CampusFlow REST API Contract
 
-**Current project phase:** frontend only. These routes are a proposed contract for future backend integration. No API server is included or started.
+The Express API in `backend/` implements these authenticated routes for `VITE_ENABLE_SEED_DATA=false`. Configure its MySQL environment and start it as described in [`AUTHENTICATION_API.md`](AUTHENTICATION_API.md).
 
-Base URL (future): `http://localhost:5000/api`
+Authentication endpoints and secure cookie requirements are defined separately in [`AUTHENTICATION_API.md`](AUTHENTICATION_API.md).
 
-| Database table | Collection endpoint | Item endpoint | Planned operations |
+Default base URL: `http://localhost:5000/api`
+
+| Database table | Collection endpoint | Item endpoint | Operations |
 |---|---|---|---|
 | DEPARTMENT | `/departments` | `/departments/:dept_id` | GET, POST, PUT, DELETE |
 | student | `/students` | `/students/:student_id` | GET, POST, PUT, DELETE |
@@ -21,7 +23,7 @@ Base URL (future): `http://localhost:5000/api`
 | Assignment | `/assignments` | `/assignments/:assignment_id` | GET, POST, PUT, DELETE |
 | Hostel | `/hostels` | `/hostels/:hostel_id` | GET, POST, PUT, DELETE |
 
-## Example future request
+## Example request
 
 `POST /api/students`
 
@@ -41,16 +43,11 @@ Base URL (future): `http://localhost:5000/api`
 ## Standard response shape
 
 ```json
-{
-  "success": true,
-  "message": "Student created successfully",
-  "data": {
-    "student_id": 1004,
-    "name": "Sample Student"
-  }
-}
+{ "data": [{ "student_id": 1004, "name": "Sample Student" }] }
 ```
+
+Collection `GET` responses contain a `data` array. Mutations use JSON and return a result envelope; after successful create/update/delete the frontend reloads the relevant collection. All collection endpoints require a valid API session cookie.
 
 ## Frontend field mapping
 
-The form fields in `src/data/modules.js` are based on the supplied SQL column names. Foreign-key fields currently accept IDs as text/number inputs in the mock UI. In a later integration phase, they can be replaced with dropdowns populated from related records.
+The form fields in `src/data/modules.js` are based on the supplied SQL column names. Foreign-key fields currently accept IDs as text/number inputs. In a later integration phase, they can be replaced with dropdowns populated from related records.

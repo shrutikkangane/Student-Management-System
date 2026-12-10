@@ -1,4 +1,5 @@
 import { modules } from '../data/modules'
+import { seedData } from '../data/seedData'
 
 const STORAGE_KEY = 'campusflow_sms_mock_v1'
 const clone = value => JSON.parse(JSON.stringify(value))
@@ -6,7 +7,7 @@ const clone = value => JSON.parse(JSON.stringify(value))
 function initialData() {
   return Object.fromEntries(Object.entries(modules)
     .filter(([name]) => name !== 'Dashboard')
-    .map(([name, config]) => [name, clone(config.rows || [])]))
+    .map(([name]) => [name, clone(seedData[name] || [])]))
 }
 
 export function loadStore() {

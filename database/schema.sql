@@ -1,9 +1,43 @@
--- Reference schema supplied for the Student Management System project.
--- Kept as a reference copy; frontend does not connect to this database.
-CREATE DATABASE SMS;
+-- CampusFlow application schema. Existing academic tables are retained.
+CREATE DATABASE IF NOT EXISTS SMS CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE SMS;
 
-CREATE TABLE DEPARTMENT (
+-- Authentication tables are separate from student/faculty records because the
+-- original schema contains no account identity or role model.
+CREATE TABLE IF NOT EXISTS user_account (
+  account_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  phone VARCHAR(32) NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  terms_accepted_at DATETIME NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS auth_session (
+  session_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  account_id BIGINT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_auth_session_account FOREIGN KEY (account_id) REFERENCES user_account(account_id) ON DELETE CASCADE,
+  INDEX idx_auth_session_expiry (expires_at)
+);
+
+CREATE TABLE IF NOT EXISTS password_reset_token (
+  reset_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  account_id BIGINT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reset_token_account FOREIGN KEY (account_id) REFERENCES user_account(account_id) ON DELETE CASCADE,
+  INDEX idx_reset_token_expiry (expires_at)
+);
+
+CREATE TABLE IF NOT EXISTS DEPARTMENT (
   dept_id INT PRIMARY KEY,
   student_name VARCHAR(50),
   dept_name VARCHAR(100) NOT NULL,
@@ -14,7 +48,7 @@ CREATE TABLE DEPARTMENT (
   hod_name VARCHAR(50)
 );
 
-CREATE TABLE student (
+CREATE TABLE IF NOT EXISTS student (
   student_id INT PRIMARY KEY,
   name VARCHAR(50) NOT NULL,
   email VARCHAR(100) UNIQUE,
@@ -26,7 +60,7 @@ CREATE TABLE student (
   gender VARCHAR(10) DEFAULT 'other'
 );
 
-CREATE TABLE faculty (
+CREATE TABLE IF NOT EXISTS faculty (
   faculty_id INT PRIMARY KEY,
   dept_id INT NOT NULL,
   FOREIGN KEY (dept_id) REFERENCES DEPARTMENT(dept_id),
@@ -37,7 +71,7 @@ CREATE TABLE faculty (
   joining_date DATE
 );
 
-CREATE TABLE COURSE (
+CREATE TABLE IF NOT EXISTS COURSE (
   course_id INT PRIMARY KEY,
   course_Name VARCHAR(10) NOT NULL,
   COURSE_CODE VARCHAR(20) UNIQUE NOT NULL,
@@ -46,7 +80,7 @@ CREATE TABLE COURSE (
   TOTAL_STUDENTS INT DEFAULT 0
 );
 
-CREATE TABLE subjects (
+CREATE TABLE IF NOT EXISTS subjects (
   subject_id INT PRIMARY KEY,
   subject_name VARCHAR(50) UNIQUE,
   student_name VARCHAR(50) NOT NULL,
@@ -62,7 +96,7 @@ CREATE TABLE subjects (
   FOREIGN KEY (course_id) REFERENCES COURSE(course_id)
 );
 
-CREATE TABLE CLASSROOM (
+CREATE TABLE IF NOT EXISTS CLASSROOM (
   CLASS_ID INT PRIMARY KEY,
   student_id INT NOT NULL,
   CLASS_NAME VARCHAR(20) NOT NULL,
@@ -74,7 +108,7 @@ CREATE TABLE CLASSROOM (
   FOREIGN KEY (student_id) REFERENCES student(student_id)
 );
 
-CREATE TABLE enrollment (
+CREATE TABLE IF NOT EXISTS enrollment (
   enrollment_id INT PRIMARY KEY,
   student_name VARCHAR(20) NOT NULL,
   applying_date DATE,
@@ -87,7 +121,7 @@ CREATE TABLE enrollment (
   UNIQUE(student_id, course_id)
 );
 
-CREATE TABLE fees (
+CREATE TABLE IF NOT EXISTS fees (
   fees_id INT PRIMARY KEY,
   student_name VARCHAR(20) NOT NULL,
   student_id INT,
@@ -99,7 +133,7 @@ CREATE TABLE fees (
   payment_method VARCHAR(20) NOT NULL CHECK (payment_method IN ('upi','debit card','cash','net banking'))
 );
 
-CREATE TABLE Examination (
+CREATE TABLE IF NOT EXISTS Examination (
   exam_id INT PRIMARY KEY,
   student_id INT NOT NULL,
   exam_name VARCHAR(100) NOT NULL,
@@ -112,7 +146,7 @@ CREATE TABLE Examination (
   FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
 );
 
-CREATE TABLE Result (
+CREATE TABLE IF NOT EXISTS Result (
   result_id INT PRIMARY KEY,
   student_id INT NOT NULL,
   exam_id INT NOT NULL,
@@ -128,7 +162,7 @@ CREATE TABLE Result (
   Grade VARCHAR(200)
 );
 
-CREATE TABLE Library (
+CREATE TABLE IF NOT EXISTS Library (
   issue_id INT PRIMARY KEY,
   student_id INT NOT NULL,
   FOREIGN KEY (student_id) REFERENCES student(student_id),
@@ -140,7 +174,7 @@ CREATE TABLE Library (
   fine VARCHAR(200)
 );
 
-CREATE TABLE Attendance (
+CREATE TABLE IF NOT EXISTS Attendance (
   attendance_id INT PRIMARY KEY,
   student_id INT NOT NULL,
   subject_id INT NOT NULL,
@@ -152,7 +186,7 @@ CREATE TABLE Attendance (
   FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
 );
 
-CREATE TABLE Assignment (
+CREATE TABLE IF NOT EXISTS Assignment (
   assignment_id INT PRIMARY KEY,
   subject_id INT NOT NULL,
   faculty_id INT NOT NULL,
@@ -166,7 +200,7 @@ CREATE TABLE Assignment (
   FOREIGN KEY (faculty_id) REFERENCES faculty(faculty_id)
 );
 
-CREATE TABLE Hostel (
+CREATE TABLE IF NOT EXISTS Hostel (
   hostel_id INT PRIMARY KEY,
   student_id INT NOT NULL,
   hostel_name VARCHAR(100) NOT NULL,

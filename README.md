@@ -1,82 +1,39 @@
-# CampusFlow — Student Management System (React Frontend)
+# CampusFlow Student Management System
 
-A responsive React + Vite frontend for the supplied Student Management System MySQL schema. This project follows the frontend structure and workflow style of the referenced Velora repository.
+CampusFlow is a React + Vite student management frontend with an Express/MySQL API for account authentication and the existing academic record CRUD pages.
 
-## Current assignment scope
+## Requirements
 
-- Frontend only.
-- No Flask/Python backend.
-- No live MySQL connection.
-- Browser LocalStorage mock data for demo CRUD.
-- REST API endpoints documented for future integration only.
+- Node.js 22.12 or later
+- npm 10 or later
+- MySQL 8.0
 
-## Quick start
+## Run locally
 
-Requirements: Node.js (LTS) and npm.
+1. Create a MySQL database and a private user with permission to create/use the `SMS` schema.
+2. Copy `backend/.env.example` to `backend/.env` and enter the database credentials. For local development, keep `RESET_LINK_CONSOLE=true`; the API prints a real password-reset link to its terminal.
+3. In a terminal:
 
-```bash
-npm install
-npm run dev
-```
+   ```powershell
+   cd backend
+   npm install
+   npm run db:migrate
+   npm run dev
+   ```
 
-Open the local URL printed in the terminal (normally `http://localhost:5173`).
+4. In another terminal at the project root, copy `.env.example` to `.env.local`, then run:
 
-To create a production frontend build:
+   ```powershell
+   npm ci
+   npm run dev
+   ```
 
-```bash
-npm run build
-npm run preview
-```
+5. Open the Vite URL, normally `http://localhost:5173`. Keep `FRONTEND_ORIGIN` in `backend/.env` aligned with the host used in the browser.
 
-## Included modules
+## Environment modes
 
-Dashboard, Students, Departments, Faculty, Courses, Subjects, Classrooms, Enrollments, Fees, Examinations, Results, Library, Attendance, Assignments and Hostel.
+- `VITE_ENABLE_SEED_DATA=true` uses sample data and local browser-only CRUD. Demo login is explicitly labeled and is not secure authentication.
+- `VITE_ENABLE_SEED_DATA=false` and `VITE_DEMO_AUTH=false` use the API; no sample records are substituted when the backend is empty or unreachable.
+- The backend issues HttpOnly sessions and bcrypt hashes passwords. Never put database or SMTP credentials into `VITE_*` variables.
 
-## Features
-
-- Responsive admin dashboard and sidebar navigation.
-- Separate page for each database table.
-- Search and pagination.
-- Add, edit and delete records in mock mode.
-- LocalStorage persistence in the browser.
-- API endpoint contract in `docs/API_ENDPOINTS.md`.
-- Mock data shaped around the submitted database columns.
-
-## Project structure
-
-```text
-SMS_React_Vite/
-├── database/
-│   └── schema.sql
-├── docs/
-│   └── API_ENDPOINTS.md
-├── src/
-│   ├── api/
-│   │   ├── config.js
-│   │   └── mockStore.js
-│   ├── components/
-│   │   ├── Modal.jsx
-│   │   └── Sidebar.jsx
-│   ├── data/
-│   │   └── modules.js
-│   ├── pages/
-│   │   ├── Dashboard.jsx
-│   │   └── ModulePage.jsx
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── styles.css
-├── .env.example
-├── index.html
-├── package.json
-└── vite.config.js
-```
-
-## How mock mode works
-
-The browser stores preview records under `campusflow_sms_mock_v1` in LocalStorage. You can add, edit, search, paginate and delete sample records. Use **Reset demo data** in the footer to restore initial sample data.
-
-This is not a real database and does not validate all MySQL constraints. It is only for frontend demonstration.
-
-## Notes before backend integration
-
-Review the SQL schema with your teacher before changing it. Some fields and relationships may need normalization, such as `DEPARTMENT.student_name`, marks stored in `subjects`, `CLASSROOM.student_id`, and `LIBRARY.fine` being text.
+See [docs/AUTHENTICATION_API.md](docs/AUTHENTICATION_API.md) for API behavior and [deployment.md](deployment.md) for local setup, production backend requirements, and Vercel/GitHub deployment steps. The initial SQL schema contains no account roles, so every active account currently has the same academic-data access; add institution-approved server-side authorization before exposing private records to public registration.
