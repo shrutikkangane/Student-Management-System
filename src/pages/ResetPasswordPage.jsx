@@ -26,7 +26,7 @@ export default function ResetPasswordPage({ token, nextPath, onComplete }) {
     finally { setBusy(false) }
   }
 
-  return <AuthShell eyebrow="CHOOSE A NEW PASSWORD" title="Secure your account" description="Set a new password for your CampusFlow account.">
+  return <AuthShell eyebrow="CHOOSE A NEW PASSWORD" title="Secure your account" description="Set a new password for your Acadentra account.">
     {error && <AuthNotice>{error}</AuthNotice>}
     {complete && <AuthNotice kind="success">{demoAuthEnabled ? 'Your demo password was updated locally. Sign in with the new password.' : 'Your password was updated. You can now sign in with the new password.'}</AuthNotice>}
     {!complete && <form className="auth-form" onSubmit={submit}>

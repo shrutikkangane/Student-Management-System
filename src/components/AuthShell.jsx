@@ -4,12 +4,12 @@ import './auth.css'
 export function AuthShell({ eyebrow, title, description, children }) {
   return <main className="auth-page">
     <section className="auth-story">
-      <a className="auth-brand" href="/"><span><GraduationCap size={21}/></span>Campus<span>Flow</span></a>
+      <a className="auth-brand" href="/" aria-label="Acadentra home"><span><GraduationCap size={21}/></span>Aca<span>dentra</span></a>
       <a className="auth-back" href="/"><ArrowLeft size={14}/> Back to home</a>
-      <div className="auth-story-content"><span className="auth-story-kicker"><Sparkles size={13}/> CAMPUSFLOW WORKSPACE</span><h1>Make campus<br/>work feel <em>lighter.</em></h1><p>One thoughtful workspace for the student records, academic details, and daily operations that keep your campus moving.</p><div className="auth-story-art" aria-hidden="true"><div className="auth-art-orbit auth-art-orbit-one"/><div className="auth-art-orbit auth-art-orbit-two"/><div className="auth-art-center"><GraduationCap size={39}/></div><span className="auth-art-card auth-art-card-top"><ShieldCheck size={16}/>Campus account</span><span className="auth-art-card auth-art-card-bottom"><span className="auth-art-dot"/>Campus overview</span><i className="auth-art-star">*</i></div></div>
-      <div className="auth-story-foot"><span>CampusFlow Student Management System</span><span>Clear records. Connected campus.</span></div>
+      <div className="auth-story-content"><span className="auth-story-kicker"><Sparkles size={13}/> ACADENTRA WORKSPACE</span><h1>Make campus<br/>work feel <em>lighter.</em></h1><p>One thoughtful workspace for the student records, academic details, and daily operations that keep your campus moving.</p><div className="auth-story-art" aria-hidden="true"><div className="auth-art-orbit auth-art-orbit-one"/><div className="auth-art-orbit auth-art-orbit-two"/><div className="auth-art-center"><GraduationCap size={39}/></div><span className="auth-art-card auth-art-card-top"><ShieldCheck size={16}/>Campus account</span><span className="auth-art-card auth-art-card-bottom"><span className="auth-art-dot"/>Campus overview</span><i className="auth-art-star">*</i></div></div>
+      <div className="auth-story-foot"><span>Acadentra · Campus Management Platform</span><span>One Campus. Every Operation. Connected.</span></div>
     </section>
-    <section className="auth-form-side"><div className="auth-form-wrap"><div className="auth-mobile-brand"><a className="auth-brand" href="/"><span><GraduationCap size={21}/></span>Campus<span>Flow</span></a><a href="/">Home <ArrowUpRight size={13}/></a></div><header className="auth-heading"><span>{eyebrow}</span><h2>{title}</h2><p>{description}</p></header>{children}</div></section>
+    <section className="auth-form-side"><div className="auth-form-wrap"><div className="auth-mobile-brand"><a className="auth-brand" href="/" aria-label="Acadentra home"><span><GraduationCap size={21}/></span>Aca<span>dentra</span></a><a href="/">Home <ArrowUpRight size={13}/></a></div><header className="auth-heading"><span>{eyebrow}</span><h2>{title}</h2><p>{description}</p></header>{children}</div></section>
   </main>
 }
 

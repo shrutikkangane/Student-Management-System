@@ -1,8 +1,8 @@
-# CampusFlow deployment guide
+# Acadentra deployment guide
 
 ## 1. Project overview
 
-CampusFlow is a responsive React single page app plus an Express API. The API provides account authentication and authenticated CRUD over the existing MySQL academic schema. Vercel hosts the frontend; the Express API and MySQL database must be hosted separately for production.
+Acadentra is a responsive React single page app plus an Express API. The API provides account authentication and authenticated CRUD over the existing MySQL academic schema. Vercel hosts the frontend; the Express API and MySQL database must be hosted separately for production.
 
 ## 2. Technology stack and detected versions
 
@@ -123,7 +123,7 @@ Check that `.gitignore` excludes `.env` files and build output. From the project
 ```bash
 git init
 git add .
-git commit -m "Prepare CampusFlow frontend for deployment"
+git commit -m "Prepare Acadentra frontend for deployment"
 git branch -M main
 git remote add origin https://github.com/YOUR-USER/YOUR-REPOSITORY.git
 git push -u origin main

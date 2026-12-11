@@ -1,4 +1,4 @@
-# CampusFlow REST API Contract
+# Acadentra REST API Contract
 
 The Express API in `backend/` implements these authenticated routes for `VITE_ENABLE_SEED_DATA=false`. Configure its MySQL environment and start it as described in [`AUTHENTICATION_API.md`](AUTHENTICATION_API.md).
 

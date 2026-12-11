@@ -26,7 +26,7 @@ export default function RegistrationPage({ nextPath, onRegistered }) {
     finally { setBusy(false) }
   }
 
-  return <AuthShell eyebrow="CREATE YOUR ACCOUNT" title="Join your campus workspace" description={demoAuthEnabled ? 'Create a demo account stored only in this browser for your CampusFlow presentation.' : 'Create an account with the details provided by your institution.'}>
+  return <AuthShell eyebrow="CREATE YOUR ACCOUNT" title="Join your campus workspace" description={demoAuthEnabled ? 'Create a demo account stored only in this browser for your Acadentra presentation.' : 'Create an account with the details provided by your institution.'}>
     {error && <AuthNotice>{error}</AuthNotice>}
     {created && <AuthNotice kind="success">{demoAuthEnabled ? 'Your demo account was created on this browser. Sign in to continue.' : 'Your account request was accepted. Sign in to continue.'}</AuthNotice>}
     <form className="auth-form auth-form-compact" onSubmit={submit}>

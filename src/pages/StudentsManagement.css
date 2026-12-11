@@ -195,7 +195,7 @@
   .students-page *, .students-page *::before, .students-page *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
-/* Advanced directory composition, aligned with CampusFlow's dashboard. */
+/* Advanced directory composition, aligned with Acadentra's dashboard. */
 .students-heading {
   position: relative;
   isolation: isolate;

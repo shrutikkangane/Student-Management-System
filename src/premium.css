@@ -1,4 +1,4 @@
-/* CampusFlow visual system: restrained ink, evergreen and warm paper. */
+/* Acadentra visual system: restrained ink, evergreen and warm paper. */
 :root{--cf-ink:#142c28;--cf-ink-soft:#263f39;--cf-muted:#71817b;--cf-accent:#167662;--cf-accent-dark:#105b4b;--cf-lime:#d9f079;--cf-paper:#f5f7f4;--cf-line:#e5ebe6;--cf-shadow:0 12px 32px #193a2b0b;--cf-shadow-hover:0 18px 42px #193a2b15}
 body{background:var(--cf-paper);color:var(--cf-ink);font-family:'DM Sans',Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,a,input,select{font-family:inherit}
@@ -138,7 +138,7 @@ table{font-size:10px}th{position:sticky;top:0;background:#f7f9f6;color:#809087;f
 @media(max-width:420px){.topbar-right{gap:6px}.mode-pill{font-size:0;padding:7px}.mode-pill i{width:7px;height:7px}.top-profile{display:none}.section-intro{flex-direction:column}.live-label{margin-top:0}.stat-card-head{font-size:8px}.stat-icon{width:29px;height:29px}.attendance-visual{gap:14px}.attendance-ring{width:98px;height:98px}.attendance-ring strong{font-size:20px}.dashboard-revenue-strip>strong{font-size:13px}.recent-row{grid-template-columns:32px minmax(0,1fr) auto}.dept-chip{display:none}.landing-hero-copy h1{font-size:38px;letter-spacing:-2px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* Blue and indigo palette used across the full CampusFlow workspace. */
+/* Blue and indigo palette used across the full Acadentra workspace. */
 :root{--cf-ink:#17223b;--cf-ink-soft:#34415d;--cf-muted:#73809a;--cf-accent:#4f46e5;--cf-accent-dark:#3730a3;--cf-lime:#e0e7ff;--cf-paper:#f5f7fb;--cf-line:#e5e9f2;--cf-shadow:0 12px 32px #1725540b;--cf-shadow-hover:0 18px 42px #17255416}
 body,.main-area,.app-shell{background:#f5f7fb;color:#17223b}
 .sidebar{background:linear-gradient(180deg,#111827 0%,#17233d 100%);box-shadow:8px 0 28px #1118271c}

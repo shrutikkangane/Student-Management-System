@@ -1,4 +1,4 @@
-# CampusFlow authentication API
+# Acadentra authentication API
 
 The repository includes two intentionally separate modes. With `VITE_ENABLE_SEED_DATA=true` and `VITE_DEMO_AUTH=true`, demo registration, login, logout, session restore, and password reset run locally in the browser and make no API requests. Demo password hashes and session metadata are stored in LocalStorage; passwords are PBKDF2-hashed first, but this is still not secure authentication. With both flags false, the Express API in `backend/` uses the MySQL `SMS` schema, bcrypt password hashes, and random server sessions delivered in an HttpOnly cookie; that mode does not store passwords or session tokens in browser storage.
 

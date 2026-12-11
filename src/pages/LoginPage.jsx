@@ -28,7 +28,7 @@ export default function LoginPage({ nextPath, onAuthenticated }) {
     finally { setBusy(false) }
   }
 
-  return <AuthShell eyebrow="WELCOME BACK" title="Sign in to CampusFlow" description="Use your campus account to continue to your workspace.">
+  return <AuthShell eyebrow="WELCOME BACK" title="Sign in to Acadentra" description="Use your campus account to continue to your workspace.">
     {error && <AuthNotice>{error}</AuthNotice>}
     <form className="auth-form" onSubmit={submit}>
       <label className="auth-label" htmlFor="login-email">Email address</label><div className="auth-input-wrap"><Mail size={17}/><input id="login-email" name="email" type="email" autoComplete="username" placeholder="you@yourcampus.edu" required/></div>
@@ -38,7 +38,7 @@ export default function LoginPage({ nextPath, onAuthenticated }) {
       <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} {!busy && <ArrowRight size={16}/>}</button>
     </form>
     {demoAuthEnabled && <div className="auth-demo-box"><div className="auth-demo-heading"><span><ShieldAlert size={15}/></span><div><b>DEMO ENVIRONMENT</b><small>Sample data saved in this browser</small></div></div><p>Explore the workspace without creating an account. Demo changes stay in this browser's LocalStorage and are not sent to an authentication server.</p><button type="button" className="auth-guest-button" onClick={enterGuest} disabled={busy}><Sparkles size={16}/>{busy ? 'Opening demo…' : 'Continue as Demo'}<ArrowRight size={15}/></button></div>}
-    <AuthFormFooter>New to CampusFlow? <a href={`/register${authQuery(nextPath)}`}>Create an account</a></AuthFormFooter>
+    <AuthFormFooter>New to Acadentra? <a href={`/register${authQuery(nextPath)}`}>Create an account</a></AuthFormFooter>
     <p className="auth-security-note"><LockKeyhole size={13}/> {API_CONFIG.useSeedData ? 'DEMO ONLY: local browser authentication is not secure for real accounts.' : 'Passwords are verified by your configured authentication server.'}</p>
   </AuthShell>
 }

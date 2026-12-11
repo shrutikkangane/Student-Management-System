@@ -97,7 +97,7 @@ export default function App() {
   }, [isAuthPage, auth.user, requestedNext])
 
   const finishLogin = () => navigatePath(requestedNext, true)
-  const fullName = auth.user?.fullName || auth.user?.name || auth.user?.email || 'CampusFlow user'
+  const fullName = auth.user?.fullName || auth.user?.name || auth.user?.email || 'Acadentra user'
   const initials = fullName.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()
   const config = active ? modules[active] : null
   if (pathname === '/') return <LandingPage demoEnabled={auth.demoAuthEnabled} demoError={landingError} onGetStarted={enterDemo} onLogin={() => navigatePath('/login?next=%2Fdashboard')}/>
@@ -119,7 +119,7 @@ export default function App() {
           {active === 'Dashboard' ? <Dashboard data={data || {}} seedMode={API_CONFIG.useSeedData} onNavigate={navigate}/> : <ModulePage key={active} name={active} config={config} rows={data?.[active] || []} onAdd={record => mutate(() => createRecord(active, record, data), API_CONFIG.useSeedData ? 'Record added to local preview data.' : 'Record added.')} onUpdate={(id, record) => mutate(() => updateRecord(active, id, record, data), 'Record updated.')} onDelete={id => mutate(() => deleteRecord(active, id, data), API_CONFIG.useSeedData ? 'Record removed from local preview data.' : 'Record deleted.')}/>}
         </>}
       </div>
-      {active && <footer className="app-footer"><span>CampusFlow Student Management System</span>{API_CONFIG.useSeedData && <button onClick={reset}>Reset demo data</button>}<span>{API_CONFIG.useSeedData ? 'Local preview - changes stay in this browser' : 'Connected backend - API data'}</span></footer>}
+      {active && <footer className="app-footer"><span>Acadentra Student Management System</span>{API_CONFIG.useSeedData && <button onClick={reset}>Reset demo data</button>}<span>{API_CONFIG.useSeedData ? 'Local preview - changes stay in this browser' : 'Connected backend - API data'}</span></footer>}
     </main>
     {toast && <div className="toast-message" role="status">{toast}</div>}
   </div>

@@ -1,6 +1,6 @@
-# CampusFlow Student Management System
+# Acadentra Campus Management Platform
 
-CampusFlow is a React + Vite student management app. It supports a complete local presentation mode using sample records and demo-only account registration/login, plus the existing Express/MySQL REST API mode.
+Acadentra is a React + Vite campus management platform. It supports a complete local presentation mode using sample records and demo-only account registration/login, plus the existing Express/MySQL REST API mode.
 
 ## Requirements
 

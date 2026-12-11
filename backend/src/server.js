@@ -41,4 +41,4 @@ app.use((err, _req, res, _next) => {
 })
 
 const port = Number(process.env.PORT) || 5000
-app.listen(port, () => console.log(`CampusFlow API listening on http://localhost:${port}`))
+app.listen(port, () => console.log(`Acadentra API listening on http://localhost:${port}`))

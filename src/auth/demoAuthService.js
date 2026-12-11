@@ -8,7 +8,7 @@ function storage() {
     if (typeof localStorage === 'undefined') throw new Error('Browser storage is unavailable.')
     return localStorage
   } catch {
-    throw new Error('CampusFlow demo mode needs browser LocalStorage. Enable site storage and try again.')
+    throw new Error('Acadentra demo mode needs browser LocalStorage. Enable site storage and try again.')
   }
 }
 
@@ -19,13 +19,13 @@ function readList(key) {
     const parsed = JSON.parse(value)
     return Array.isArray(parsed) ? parsed : []
   } catch {
-    throw new Error('CampusFlow demo data could not be read. Clear this site’s CampusFlow demo storage and try again.')
+    throw new Error('Acadentra demo data could not be read. Clear this site’s Acadentra demo storage and try again.')
   }
 }
 
 function writeList(key, value) {
   try { storage().setItem(key, JSON.stringify(value)) }
-  catch { throw new Error('CampusFlow could not save demo data in LocalStorage. Check available browser storage and try again.') }
+  catch { throw new Error('Acadentra could not save demo data in LocalStorage. Check available browser storage and try again.') }
 }
 
 function randomHex(byteCount = 16) {
@@ -63,13 +63,13 @@ async function saveSession(user, rememberMe = false) {
   const duration = rememberMe ? 30 * 24 * 60 * 60 * 1000 : 12 * 60 * 60 * 1000
   const session = { userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + duration, ...(user.guest ? { guest: true, fullName: user.fullName } : {}) }
   try { storage().setItem(SESSION_KEY, JSON.stringify(session)) }
-  catch { throw new Error('CampusFlow could not save your demo session. Check available browser storage and try again.') }
+  catch { throw new Error('Acadentra could not save your demo session. Check available browser storage and try again.') }
   return profile(user)
 }
 
 export const demoAuthService = {
   async continueAsGuest() {
-    const guest = { id: `guest-${randomHex(16)}`, fullName: 'CampusFlow Guest', guest: true }
+    const guest = { id: `guest-${randomHex(16)}`, fullName: 'Acadentra Guest', guest: true }
     return saveSession(guest)
   },
 
@@ -108,7 +108,7 @@ export const demoAuthService = {
       storage().removeItem(SESSION_KEY)
       return null
     }
-    if (session.guest) return profile({ id: session.userId, fullName: session.fullName || 'CampusFlow Guest', guest: true })
+    if (session.guest) return profile({ id: session.userId, fullName: session.fullName || 'Acadentra Guest', guest: true })
     const user = readList(USERS_KEY).find(item => item.id === session.userId)
     if (!user) { storage().removeItem(SESSION_KEY); return null }
     return profile(user)

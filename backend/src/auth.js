@@ -79,7 +79,7 @@ router.post('/forgot-password', limited, async (req, res, next) => {
       if (process.env.RESET_LINK_CONSOLE === 'true' && process.env.NODE_ENV !== 'production') console.info(`[DEVELOPMENT ONLY] Password reset link for ${email}: ${resetUrl}`)
       else {
         const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587), secure: process.env.SMTP_SECURE === 'true', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } })
-        await transport.sendMail({ from: process.env.SMTP_FROM, to: email, subject: 'Reset your CampusFlow password', text: `Use this one-time link within ${expires} minutes: ${resetUrl}` })
+        await transport.sendMail({ from: process.env.SMTP_FROM, to: email, subject: 'Reset your Acadentra password', text: `Use this one-time link within ${expires} minutes: ${resetUrl}` })
       }
     }
     res.status(202).json({ message: 'If an account matches that email, password reset instructions will be sent.' })
