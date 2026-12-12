@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BookOpen,
+  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen,
   CalendarCheck, CalendarDays, ChartNoAxesColumnIncreasing, Check, CheckCircle2,
   ChevronRight, CircleDollarSign, Clock3, GraduationCap, House, Menu,
   MessageCircle, Network, ShieldCheck, Sparkles, Users, X, LayoutDashboard,
@@ -102,13 +102,13 @@ function RolePreview({ role, onRoleChange }) {
   const [marked, setMarked] = useState(false)
   useEffect(() => setMarked(false), [role])
   return <div className="role-preview-wrap">
-    <div className="role-switcher" role="tablist" aria-label="Preview dashboard by role" style={{ '--role-active-index': Object.keys(roles).indexOf(role) }}>
+    <div className="role-switcher" role="tablist" aria-label="Preview dashboard by role" data-role={role.toLowerCase()}>
       {Object.keys(roles).map(name => {
         const Icon = roles[name].icon
         return <button type="button" key={name} role="tab" aria-selected={role === name} className={role === name ? 'role-tab active' : 'role-tab'} onClick={() => onRoleChange(name)}><Icon size={15}/>{name}</button>
       })}
     </div>
-    <div className="role-preview-card" role="tabpanel" aria-label={`${role} dashboard sample preview`} key={role}>
+    <div className="role-preview-card" role="tabpanel" aria-label={`${role} dashboard sample preview`} data-role={role.toLowerCase()} key={role}>
       <div className="role-preview-sidebar"><div className="role-preview-brand"><span><GraduationCap size={14}/></span><b>Acadentra</b></div><span className="role-preview-caption">YOUR WORKSPACE</span><div className="role-preview-nav active"><House size={13}/>{data.label}</div><div className="role-preview-nav"><BookOpen size={13}/>Courses</div><div className="role-preview-nav"><CalendarCheck size={13}/>Attendance</div><div className="role-preview-user"><span className="role-avatar">{role === 'Student' ? 'ST' : role === 'Faculty' ? 'FC' : 'AD'}</span><span><b>{role} view</b><small>Illustrative preview</small></span></div></div>
       <div className="role-preview-main">
         <div className="role-preview-top"><span>Workspace <i>/</i> {role}</span><span className="role-preview-demo"><Sparkles size={10}/> SAMPLE DATA</span></div>
@@ -123,17 +123,17 @@ function RolePreview({ role, onRoleChange }) {
   </div>
 }
 
-function FeatureMicroUI({ id, onToggleAttendance, attendance, notice, onToggleNotice }) {
+function FeatureMicroUI({ id, onToggleAttendance, attendance }) {
   if (id === 'attendance') return <div className="micro-attendance" aria-label="Interactive sample attendance list">{attendance.map(item => <button type="button" key={item.name} className="micro-attendance-row" onClick={() => onToggleAttendance(item.name)}><span className="micro-person">{item.initials}</span><span className="micro-person-name">{item.name}</span><span className={`micro-status ${item.present ? 'status-present' : 'status-pending'}`}>{item.present ? 'Present' : 'Pending'}</span></button>)}<small>Tap a sample row to toggle its status</small></div>
   if (id === 'fees') return <div className="micro-fees"><div className="micro-fees-head"><span>Billing overview</span><span className="micro-demo-chip">SAMPLE</span></div><div className="micro-fee-number tabular-nums">Fee records <b>In view</b></div><div className="micro-progress"><i style={{ width: '72%' }}/></div><div className="micro-fee-foot"><span><i className="status-dot-emerald"/> Paid status</span><span><i className="status-dot-amber"/> Pending status</span></div></div>
   if (id === 'grades') return <div className="micro-gradebook"><div className="micro-grade-row micro-grade-header"><span>SUBJECT</span><span>GRADE</span><span>STATUS</span></div><div className="micro-grade-row"><span>Mathematics</span><b className="tabular-nums">A−</b><i>Reviewed</i></div><div className="micro-grade-row"><span>Science</span><b className="tabular-nums">B+</b><i>Reviewed</i></div><small>Sample gradebook view</small></div>
-  if (id === 'communication') return <div className="micro-message"><span className="micro-message-icon"><MessageCircle size={15}/></span><span><b>Campus update</b><small>Sample announcement preview</small></span><button type="button" onClick={onToggleNotice} className={notice ? 'micro-notice-read' : ''} aria-label={notice ? 'Mark sample announcement unread' : 'Mark sample announcement read'}><Bell size={14}/>{notice ? 'Read' : 'New'}</button></div>
+  if (id === 'communication') return <div className="micro-message"><span className="micro-message-icon"><MessageCircle size={15}/></span><span><b>Campus update</b><small>Sample announcement preview</small></span></div>
   return <div className="micro-timetable"><div className="micro-time"><b>09:30</b><i/><span><strong>Morning classes</strong><small>Class schedule concept</small></span></div><div className="micro-time"><b>12:00</b><i/><span><strong>Campus event</strong><small>Events calendar concept</small></span></div></div>
 }
 
-function FeatureBento({ onToggleAttendance, attendance, notice, onToggleNotice }) {
+function FeatureBento({ onToggleAttendance, attendance }) {
   return <div className="landing-feature-grid landing-bento-grid">{featureCards.map(({ id, icon: Icon, title, text, size }, index) => <Reveal as="article" key={id} delay={index * 55} className={`landing-feature-card landing-bento-card ${size}`}>
-    <div className="bento-card-head"><span className="landing-feature-icon"><Icon size={20} strokeWidth={1.8}/></span><span className="landing-feature-index">0{index + 1}</span></div><h3>{title}</h3><p>{text}</p><FeatureMicroUI id={id} onToggleAttendance={onToggleAttendance} attendance={attendance} notice={notice} onToggleNotice={onToggleNotice}/>{(id === 'communication' || id === 'timetable') && <span className="bento-concept-label">CONCEPT PREVIEW</span>}
+    <div className="bento-card-head"><span className="landing-feature-icon"><Icon size={20} strokeWidth={1.8}/></span><span className="landing-feature-index">0{index + 1}</span></div><h3>{title}</h3><p>{text}</p><FeatureMicroUI id={id} onToggleAttendance={onToggleAttendance} attendance={attendance}/>{(id === 'communication' || id === 'timetable') && <span className="bento-concept-label">CONCEPT PREVIEW</span>}
   </Reveal>)}</div>
 }
 
@@ -178,7 +178,6 @@ export default function LandingPage({ onGetStarted, onLogin, demoEnabled = true,
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeRole, setActiveRole] = useState('Admin')
   const [attendance, setAttendance] = useState([{ name: 'Student A', initials: 'SA', present: true }, { name: 'Student B', initials: 'SB', present: false }])
-  const [noticeRead, setNoticeRead] = useState(false)
   const [walkthroughInfo, setWalkthroughInfo] = useState(false)
   useEffect(() => {
     if (!walkthroughInfo) return
@@ -221,7 +220,7 @@ export default function LandingPage({ onGetStarted, onLogin, demoEnabled = true,
 
       <section className="landing-section landing-features" id="features">
         <Reveal className="landing-section-heading"><div><span className="landing-section-label">BUILT FOR THE FULL PICTURE</span><h2>Campus life has a lot of moving parts.<br/><em>Bring them together.</em></h2></div><p>Move from everyday records to a broader campus view without switching between disconnected tools.</p></Reveal>
-        <FeatureBento onToggleAttendance={toggleAttendance} attendance={attendance} notice={noticeRead} onToggleNotice={() => setNoticeRead(value => !value)}/>
+        <FeatureBento onToggleAttendance={toggleAttendance} attendance={attendance}/>
         <p className="landing-preview-disclaimer">Some module previews are product concepts and are not connected to a live campus backend.</p>
       </section>
 

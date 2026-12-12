@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import { AuthProvider } from './auth/AuthProvider'
 import './styles.css'
 import './premium.css'
+import './dark.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><ErrorBoundary><AuthProvider><App /></AuthProvider></ErrorBoundary></React.StrictMode>
